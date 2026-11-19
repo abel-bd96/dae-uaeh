@@ -2,7 +2,6 @@
     "use strict";
 
     var endpoint = "../models/modAlumnoSolicitudes.php";
-    var enviando = false;
 
     //Valida que estén seleccionado el tipo de firma y si es que necesita calificaciones
     function mostrarContenedorTablaDatos() {
@@ -21,13 +20,6 @@
         } else {
             tabla.classList.add("d-none");
             botonInfoIncorrecta.classList.add("d-none");
-        }
-    }
-
-    //Se asegura de que el historial de solicitudes en ajxAlumnoSolicitudes muestre la solicitud nueva
-    function actualizarHistorial() {
-        if (typeof window.cargarRegistros === "function") {
-            window.cargarRegistros();
         }
     }
 
@@ -61,97 +53,61 @@
                 mostrarMensaje(e.message || "En este momento no fue posible cargar tus datos.", "error");
             });
     }
-
+    
     function guardarNuevaConstancia() {
-        // Evita cambios simultáneos o que se produzcan errores si se "traba" la página
-        if (enviando) {
-            return;
-        }
-
         var formulario = document.getElementById("formNuevaConstancia");
 
         if (!formulario) {
-            mostrarMensaje("No se encuentra disponible este formulario.", "error");
+            mostrarMensaje("No se encontró el formulario de solicitud.", "error");
             return;
         }
 
-        var tipoFirmaSeleccionado = formulario.querySelector('input[name="tipoFirma"]:checked');
+        var tipoFirma = formulario.querySelector('[name="tipoFirma"]:checked')?.value;
+        var calificaciones = formulario.querySelector('[name="calificaciones"]:checked')?.value;
 
-        var calificacionesSeleccionado = formulario.querySelector('input[name="calificaciones"]:checked');
-
-        if (!tipoFirmaSeleccionado) {
-            mostrarMensaje("Debes seleccionar el tipo de firma de la constancia.", "warning");
+        if (!tipoFirma || !calificaciones) {
+            mostrarMensaje("Debes seleccionar el tipo de firma y definir si deseas incluir calificaciones.", "warning");
             return;
         }
 
-        if (!calificacionesSeleccionado) {
-            mostrarMensaje("Debes seleccionar si deseas incluir las calificaciones.", "warning");
+        var botonGuardar = formulario.querySelector('[type="submit"]');
+
+        // Prevenir envíos duplicados
+        if (botonGuardar && botonGuardar.disabled) {
             return;
         }
 
-        var tipoFirma = tipoFirmaSeleccionado.value;
-        var calificaciones = calificacionesSeleccionado.value;
+        // Guardar el estado original del botón
+        var textoOriginal = botonGuardar ? botonGuardar.innerHTML : "";
 
-        Swal.fire({
-            title: "¿Generar nueva solicitud?",
-            html:
-                "<strong>Firma:</strong> " +
-                escapeHtml(tipoFirma) +
-                "<br><strong>Calificaciones:</strong> " +
-                escapeHtml(calificaciones),
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Sí, generar",
-            cancelButtonText: "Cancelar",
-            reverseButtons: true,
-            focusCancel: true,
-            onfirmButtonColor: "#28a745",
-        }).then(function (resultado) {
-            if (!resultado.isConfirmed) {
-                return;
-            }
-            enviando = true;
+        // Deshabilitar para evitar guardado en doble clic
+        if (botonGuardar) {
+            botonGuardar.disabled = true;
+            botonGuardar.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando la solicitud...';
+        }
 
-            Swal.fire({
-                title: "Generando solicitud...",
-                text: "Por favor espera.",
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-                didOpen: function () {
-                    Swal.showLoading();
-                },
-            });
+        var datos = {
+            tipoFirma: tipoFirma,
+            calificaciones: calificaciones,
+        };
 
-            solicitar({
-                accion: "guardar",
-                tipoFirma: tipoFirma,
-                calificaciones: calificaciones,
+        // Ejecutar la petición al modelo PHP
+        solicitar(datos, endpoint + "?accion=guardar")
+            .then(function (resultado) {
+                mostrarMensaje("Tu solicitud se registró correctamente. Folio: " + resultado.idSolicitud, "success");
             })
-                .then(function (respuesta) {
-                    formulario.reset();
 
-                    actualizarHistorial();
+            .catch(function (error) {
+                mostrarMensaje(error.message, "error");
+            })
 
-                    var elementoModal = document.getElementById("modalNuevaConstancia");
-
-                    if (elementoModal) {
-                        var instanciaModal = bootstrap.Modal.getInstance(elementoModal);
-
-                        if (instanciaModal) {
-                            instanciaModal.hide();
-                        }
-                    }
-                    mostrarMensaje("La solicitud fue registrada correctamente.", "success");
-                })
-                .catch(function (e) {
-                    mostrarMensaje(e.message || "Ocurrió un error al guardar la solicitud.", "error");
-                })
-                .finally(function () {
-                    // Si todo sale bien o ocurre un error,
-                    // permite realizar un nuevo envío.
-                    enviando = false;
-                });
-        });
+            .finally(function () {
+                // Restaurar el botón
+                if (botonGuardar) {
+                    botonGuardar.disabled = false;
+                    botonGuardar.innerHTML = textoOriginal;
+                }
+            });
     }
 
     document.addEventListener("DOMContentLoaded", function () {
@@ -183,14 +139,13 @@
                     }
                 });
             }
+            var formularioNuevaConstancia = document.getElementById("formNuevaConstancia");
+            if (formularioNuevaConstancia) {
+                formularioNuevaConstancia.addEventListener("submit", function (evento) {
+                    evento.preventDefault();
+                    guardarNuevaConstancia();
+                });
+            }
         });
-
-        var formularioNuevaConstancia = document.getElementById("formNuevaConstancia");
-        if (formularioNuevaConstancia) {
-            formularioNuevaConstancia.addEventListener("submit", function (evento) {
-                evento.preventDefault();
-                guardarNuevaConstancia();
-            });
-        }
     });
 })();

@@ -267,41 +267,203 @@ class clsAlumnoSolicitudes
         }
     }
 
-    public function guardar($tipoFirma, $calificaciones) //pendiente
+    public function guardar($tipoFirma, $calificaciones)
     {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        
+        $idKardexUsuario = $_SESSION['IdKardex'] ?? null;
         //De aquí vienen los datos que conformarán la nueva solicitud
         $datosAlumno = $this->leer($this->rutaSiaeAlumno);
 
-        //Aquí será guardada la nueva solicitud
-        $registros = $this->leer($this->rutaHistorial);
-
-        if (!is_array($registros)) {
-            throw new RuntimeException('El historial de solicitudes no tiene un formato válido.');
+        if (empty($datosAlumno)) {
+            return [];
         }
 
-        $nuevaSolicitud = [];
+        if (isset($datosAlumno['IdKardex'])) {
+            $datosAlumno = [$datosAlumno];
+        }
 
-        $nuevaSolicitud['idKardex'] = $datosAlumno['IdKardex'];
+        //Filtrar sólo el alumno de la sesión
+        $datosAlumno = array_filter(
+            $datosAlumno,
+            function ($datoAlumno) use ($idKardexUsuario) {
 
-        $nuevaSolicitud['idProgramaEducativo'] = $datosAlumno['idProgramaEducativo'];
+                return is_array($datoAlumno) && isset($datoAlumno['IdKardex']) && (string) $datoAlumno['IdKardex'] === (string) $idKardexUsuario;
+            }
+        );
 
-        $nuevaSolicitud['fechaSolicitud'] = date("Y-m-d");
+        // Son reorganizados los índices del arreglo, para asegurar su manejo y despliegue adecuado
+        $datosAlumno = array_values($datosAlumno);
 
-        $nuevaSolicitud['idKardex'] = $datosAlumno['IdKardex'];
+        //var_dump($datosAlumno);
+        
+        if (empty($datosAlumno)) {
+            throw new RuntimeException(
+                'No se encontraron los datos del alumno de la sesión.'
+            );
+        }
+        
+        $datosAlumno = $datosAlumno[0];
 
-        $nuevaSolicitud['estatus'] = 'Solicitada';
+        //Es validado si vienen los datos de identificación
+        if (empty($datosAlumno) || !isset($datosAlumno['IdKardex'], $datosAlumno['IdProgramaEducativo'], $datosAlumno['IdCicloEscolar'])) {
+            throw new RuntimeException(
+                'Los datos del alumno están incompletos.'
+            );
+        }
 
-        $nuevaSolicitud['tipoFirma'] = $tipoFirma;
+        //Son revisados y validados los párámetros del formulario
+        if (!in_array($tipoFirma, ['Digital', 'Autógrafa'], true)) {
+            throw new InvalidArgumentException('El tipo de firma no es válido.');
+        }
 
-        $nuevaSolicitud['cantidadConstancias'] = '1'; //Debe estar atado a un Select
+        if (!in_array($calificaciones, ['S', 'N'], true)) {
+            throw new InvalidArgumentException('No fue definido correctamente si es necesaria la inclusión de calificaciones.');
+        }
 
-        $nuevaSolicitud['contieneCalificaciones'] = $calificaciones;
+        //Es leído así para poder hacer uso de flock posteriormente. Si el archivo no existe, intenta crearlo, en caso contrario mantiene el contenido
+        $archivo = fopen($this->rutaHistorial, 'c+');
 
-        $nuevaSolicitud['informacionAdicional'] = 'N'; // 'S' Debe ser desde módulo DAE
+        if ($archivo === false) {
+            throw new RuntimeException('No fue posible abrir el historial de solicitudes.');
+        }
 
-        $nuevaSolicitud['idCicloEscolar'] = $datosAlumno['idCicloEscolar'];
+        try {
+            // Bloqueo del archivo mientras se lee, valida y escribe (prevenir edición simultánea)
+            if (!flock($archivo, LOCK_EX)) {
+                throw new RuntimeException('No se pudo bloquear el historial.');
+            }
 
-        //Insertar $nuevaSolicitud dentro de $solicitudes
+            rewind($archivo);
+
+            $contenido = stream_get_contents($archivo);
+
+            if ($contenido === false) {
+                throw new RuntimeException('No fue posible leer el historial.');
+            }
+
+            if (trim($contenido) === '') {
+                $registros = [];
+            } else {
+                $registros = json_decode($contenido, true);
+
+                if (json_last_error() !== JSON_ERROR_NONE || !is_array($registros)) {
+                    throw new RuntimeException(
+                        'El historial de solicitudes no tiene un formato válido.'
+                    );
+                }
+            }
+            // Se reunen los datos de la nueva solicitud
+            $nuevaSolicitud = [
+                'idKardex' => (string) $datosAlumno['IdKardex'],
+                'idProgramaEducativo' => (string) $datosAlumno['IdProgramaEducativo'],
+                'fechaSolicitud' => date('Y-m-d'),
+                'estatus' => 'Solicitada',
+                'tipoFirma' => $tipoFirma,
+                'cantidadConstancias' => 1, //Normalmente es uno
+                'contieneCalificaciones' => $calificaciones,
+                'informacionAdicional' => 'N', //Caso 'S' es solicitado a Administración Escolar
+                'idCicloEscolar' => (int) $datosAlumno['IdCicloEscolar']
+            ];
+
+            // Se comprueba si ya existe una solicitud activa equivalente
+            $estatusActivos = ['Solicitada', 'Pagada'];
+
+            foreach ($registros as $registro) {
+
+                if (!is_array($registro)) {
+                    continue;
+                }
+
+                $mismoTipoSolicitud =
+                    (string) ($registro['idKardex'] ?? '') === $nuevaSolicitud['idKardex'] &&
+
+                    (string) ($registro['idProgramaEducativo'] ?? '') === $nuevaSolicitud['idProgramaEducativo'] &&
+
+                    (int) ($registro['idCicloEscolar'] ?? -1) === $nuevaSolicitud['idCicloEscolar'] &&
+
+                    ($registro['tipoFirma'] ?? '') === $nuevaSolicitud['tipoFirma'] &&
+
+                    (int) ($registro['cantidadConstancias'] ?? 0) === $nuevaSolicitud['cantidadConstancias'] &&
+
+                    ($registro['contieneCalificaciones'] ?? '') === $nuevaSolicitud['contieneCalificaciones'] &&
+
+                    ($registro['informacionAdicional'] ?? '') === $nuevaSolicitud['informacionAdicional'];
+
+                $solicitudActiva = in_array($registro['estatus'] ?? '', $estatusActivos, true);
+
+                if ($mismoTipoSolicitud && $solicitudActiva) {
+                    throw new RuntimeException(
+                        'Ya existe una solicitud activa con las mismas características, es conveniente darle seguimiento.'
+                    );
+                }
+            }
+
+            $ultimoId = 0;
+
+            foreach ($registros as $registro) {
+                $idActual = (int) ($registro['idSolicitud'] ?? 0);
+
+                if ($idActual > $ultimoId) {
+                    $ultimoId = $idActual;
+                }
+            }
+
+            $nuevaSolicitud['idSolicitud'] = (string) ($ultimoId + 1);
+            //¿Cotejar y actualizar los folios?
+
+            // Se establece el id al inicio del registro
+            $nuevaSolicitud = [
+                'idSolicitud' => $nuevaSolicitud['idSolicitud']
+            ] + $nuevaSolicitud;
+
+            // Es agregada la solicitud nueva al historial
+            $registros[] = $nuevaSolicitud;
+
+            // Se convierte el historial actualizado a JSON
+            $json = json_encode(
+                $registros,
+                JSON_PRETTY_PRINT |
+                    JSON_UNESCAPED_UNICODE |
+                    JSON_UNESCAPED_SLASHES
+            );
+
+            if ($json === false) {
+                throw new RuntimeException(
+                    'Error al generar el JSON: ' . json_last_error_msg()
+                );
+            }
+
+            // Aquí se actualiza el historial
+            rewind($archivo);
+
+            if (!ftruncate($archivo, 0)) {
+                throw new RuntimeException(
+                    'No fue posible limpiar el historial anterior.'
+                );
+            }
+
+            if (fwrite($archivo, $json) === false) {
+                throw new RuntimeException(
+                    'No fue posible guardar la nueva solicitud.'
+                );
+            }
+
+            if (!fflush($archivo)) {
+                throw new RuntimeException(
+                    'No fue posible completar la escritura del historial.'
+                );
+            }
+
+            return $nuevaSolicitud;
+        } finally {
+
+            // Es desbloqueado y cerrado el historial
+            flock($archivo, LOCK_UN);
+            fclose($archivo);
+        }
     }
 
     //Funciones privadas, utilizadas por amabs vistas

@@ -26,42 +26,52 @@ include './sidebar_constancias.php';
             <form id="formNuevaConstancia">
                 <div class="mb-3">
                     <div class="row">
-                        <label class="form-label fw-bold">Elige el tipo de firma:</label>
+                        <label class="form-label fw-bold"> Elige el tipo de firma:</label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class=" form-check-input" type="radio" name="tipoFirma" id="firmaDigital"
-                            value="digital" required>
+                        <input class=" form-check-input" type="radio" name="tipoFirma" id="firmaDigital" value="Digital" required>
                         <label class="form-check-label" for="firmaDigital">
                             <i class="bi bi-card-text"></i> Digital
                         </label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" name="tipoFirma" id="firmaAutografa"
-                            value="autografa">
+                        <input class="form-check-input" type="radio" name="tipoFirma" id="firmaAutografa" value="Autografa">
                         <label class="form-check-label" for="firmaAutografa">
                             <i class="bi bi-pencil-square"></i> Autógrafa
                         </label>
                     </div>
                 </div>
 
+                <!--
                 <div class="mb-3">
                     <div class="row">
-                        <label class="form-label fw-bold">¿Requieres que contenga las calificaciones que has obtenido a lo largo de tu trayectoria académica?</label>
+                        <label class="form-label fw-bold"> ¿Cuántas constancias necesitas?</label>
                     </div>
-                    <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" name="calificaciones" id="calificacionesSi"
-                            value="sí" required>
-                        <label class="form-check-label" for="calificacionesSi">
-                            Sí
-                        </label>
-                    </div>
-                    <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" name="calificaciones" id="calificacionesNo"
-                            value="no">
-                        <label class="form-check-label" for="calificacionesNo">
-                            No
-                        </label>
-                    </div>
+                    <select class="form-select form-select-sm">
+                        <option selected value="1"> Una</option>
+                        <option value="2"> Dos</option>
+                        <option value="3"> Tres</option>
+                    </select>
+                </div>
+                -->
+
+                <div class="mb-3">
+                    <div class="row">
+                        <label class="form-label fw-bold"> ¿Requieres que contenga las calificaciones que has obtenido a lo largo de tu trayectoria académica?</label></div>
+
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="calificaciones" id="calificacionesS" value="S" required>
+                            <label class="form-check-label" for="calificacionesS">
+                                Sí
+                            </label>
+                        </div>
+
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="calificaciones" id="calificacionesN" value="N">
+                            <label class="form-check-label" for="calificacionesN">
+                                No
+                            </label>
+                        </div>
                 </div>
 
                 <div id="contenedorTablaDatos" class="table-responsive constancias-table-wrap mb-4 d-none">

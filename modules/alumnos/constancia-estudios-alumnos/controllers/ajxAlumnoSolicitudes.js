@@ -355,10 +355,6 @@
             mostrarMensaje(
                 "No puedes cancelar esta solicitud con estado: " + (estatus || "Desconocido") + ".",
                 "warning",
-                setTimeout(function () {
-                    //Para que no se quede ahí el mensaje de advertencia
-                    mensaje.classList.add("d-none");
-                }, 5000),
             );
             return;
         }

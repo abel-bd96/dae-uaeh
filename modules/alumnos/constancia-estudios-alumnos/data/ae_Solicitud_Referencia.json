@@ -106,5 +106,17 @@
         "contieneCalificaciones": "N",
         "informacionAdicional": "N",
         "idCicloEscolar": 2
+    },
+    {
+        "idSolicitud": "20",
+        "idKardex": "488967",
+        "idProgramaEducativo": "1529",
+        "fechaSolicitud": "2026-11-19",
+        "estatus": "Solicitada",
+        "tipoFirma": "Digital",
+        "cantidadConstancias": 1,
+        "contieneCalificaciones": "S",
+        "informacionAdicional": "N",
+        "idCicloEscolar": 5
     }
 ]

@@ -12,7 +12,7 @@
         "IdProgramaEducativo": "1500",
         "ProgramaEducativo": "Licenciatura en Comercio Exterior 2014",
         "Calidad": "Regular",
-        "idCicloEscolar": 5,
+        "IdCicloEscolar": 5,
         "CicloEscolar": "JULIO-DICIEMBRE 2026"
     },
     {
@@ -28,7 +28,7 @@
         "IdProgramaEducativo": "1505",
         "ProgramaEducativo": "Licenciatura en Administración 2017",
         "Calidad": "Regular",
-        "idCicloEscolar": 5,
+        "IdCicloEscolar": 5,
         "CicloEscolar": "JULIO-DICIEMBRE 2026"
     },
     {
@@ -44,7 +44,7 @@
         "IdProgramaEducativo": "1505",
         "ProgramaEducativo": "Licenciatura en Administración 2017",
         "Calidad": "Regular",
-        "idCicloEscolar": 5,
+        "IdCicloEscolar": 5,
         "CicloEscolar": "JULIO-DICIEMBRE 2026"
     },
     {
@@ -60,7 +60,7 @@
         "IdProgramaEducativo": "1404",
         "ProgramaEducativo": "Licenciatura en Ciencias Computacionales",
         "Calidad": "Regular",
-        "idCicloEscolar": 5,
+        "IdCicloEscolar": 5,
         "CicloEscolar": "JULIO-DICIEMBRE 2026"
     },
     {
@@ -76,7 +76,7 @@
         "IdProgramaEducativo": "1303",
         "ProgramaEducativo": "Licenciatura en Contaduría 2012",
         "Calidad": "Regular",
-        "idCicloEscolar": 5,
+        "IdCicloEscolar": 5,
         "CicloEscolar": "JULIO-DICIEMBRE 2026"
     },
     {
@@ -92,7 +92,7 @@
         "IdProgramaEducativo": "1529",
         "ProgramaEducativo": "Licenciatura en Ingeniería en Telecomunicaciones",
         "Calidad": "Regular",
-        "idCicloEscolar": 5,
+        "IdCicloEscolar": 5,
         "CicloEscolar": "JULIO-DICIEMBRE 2026"
     },
     {
@@ -108,7 +108,7 @@
         "IdProgramaEducativo": "1515",
         "ProgramaEducativo": "Licenciatura en Enfermería 2015",
         "Calidad": "Regular",
-        "idCicloEscolar": 3,
+        "IdCicloEscolar": 3,
         "CicloEscolar": "JUNIO 2026-JULIO 2027"
     },
     {
@@ -124,7 +124,7 @@
         "IdProgramaEducativo": "1720",
         "ProgramaEducativo": "Licenciatura en Ingeniería Agroindustrial 2015",
         "Calidad": "Regular",
-        "idCicloEscolar": 5,
+        "IdCicloEscolar": 5,
         "CicloEscolar": "JULIO-DICIEMBRE 2026"
     }
 ]
