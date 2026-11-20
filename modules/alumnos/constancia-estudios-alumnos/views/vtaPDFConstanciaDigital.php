@@ -3,122 +3,128 @@ $data = file_get_contents(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'data' . DIRE
 
 $constancia = json_decode($data, true);
 
+//Filtrar por IdConstancia
+
 if (!empty($constancia)) {
     foreach ($constancia as $constancias) {
 
-        //Tipografía de Título
-        $pdf->SetFont('helvetica', 'B', 12);
-        $pdf->SetMargins(2, 2, 2);
+        $pdf->AddPage();
 
-        $pdf->AddPage('P', array(215.9, 279.4));
-
-        $membrete = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'img' . DIRECTORY_SEPARATOR . 'membrete.jpg';
+        $membrete = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'img' . DIRECTORY_SEPARATOR . 'membrete.png';
 
         if (file_exists($membrete)) {
-            $pdf->Image($membrete, 0, 0, 215.9, 279.4, 'JPG');
+            $pdf->Image($membrete, 0, 0, 10, 15, 'PNG'); //215.9, 279.4
         }
 
-        $txtTituloConstancia = '<div style="text-align: center; color: #b91116"> CONSTANCIA DE ESTUDIOS</div>';
-        $pdf->writeHTMLCell(60, '', 60, 60, $txtTituloConstancia, 0, 0, false, true, 'C', false);
+        $colocarTexto = function ($ancho, $x, $y, $texto) use ($pdf) {
+            $pdf->writeHTMLCell($ancho, '', $x, $y, $texto, 0, 0, false, true, 'L', false);
+        };
+
+        //Tipografía de Título
+        $pdf->SetFont('helvetica', 'B', 12);
+
+        $txtTitulo = '<div style="text-align: center; color: #CC2027"> <b> CONSTANCIA DE ESTUDIOS</b> </div>';
+        $colocarTexto(90, 45, 50, $txtTitulo);
 
         //Tipografía contenido
-        $pdf->SetFont('helvetica', '', 10);
+        $pdf->SetFont('helvetica', '', 8);
 
-        $txtfolio = '<div style="text-align: right"> Folio: CE/' . $constancias['folio'] . '/' . date("Y") . '</div>';
-        $pdf->writeHTMLCell(100, '', 10, 62, $txtfolio, 0, 1, false, true, 'R', false);
-        
-        //Mensaje predeterminado mostrado al principio de cada constancia
-        $txtMensajePredeterminado = '<div style="text-align: left"> A QUIEN CORRESPONDA <br> PRESENTE <br> Mtra. Hannia Ingrid Salinas González, Directora de Administración Escolar de esta Universidad, hace constar: </div>';
-        $pdf->writeHTMLCell(860, '', 10, 68, $txtMensajePredeterminado, 0, 0, false, true, 'J', false);
+        $txtFolio = '<b> CONSTANCIA: </b> CE' . $constancias['folio'] . '/' . date("Y");
+        $colocarTexto(50, 162, 48, $txtFolio);
 
-        $txtPrimerApellido = '<div style="text-align: justify"> Primer Apellido: ' . $constancias['apellidoPaterno'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 78, $txtPrimerApellido, 0, 1, false, true, 'J', false);
+        $colocarTexto(120, 10, 54, ' A QUIEN CORRESPONDA P R E S E N T E');
 
-        $txtSegundoApellido = '<div style="text-align: justify"> Segundo Apellido: ' . $constancias['apellidoMaterno'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 84, $txtSegundoApellido, 0, 1, false, true, 'J', false);
+        $txtMensajePredeterminado = ' Mtra. Hannia Ingrid Salinas González, Directora de Administración Escolar de esta Universidad, hace constar:'; 
+        $colocarTexto(190, 10, 65, $txtMensajePredeterminado);
 
-        $txtAlumnoNombre = '<div style="text-align: justify"> Nombre(s): ' . $constancias['nombre'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 90, $txtAlumnoNombre, 0, 1, false, true, 'J', false);
+        //--1er renglón--//
+        $txtPrimerApellido = '<b> Primer Apellido: </b>' . $constancias['apellidoPaterno'];
+        $colocarTexto(60, 10, 74, $txtPrimerApellido);
 
-        $txtCURP = '<div style="text-align: justify"> CURP: ' . $constancias['CURP'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 96, $txtCURP, 0, 1, false, true, 'J', false);
+        $txtSegundoApellido = '<b> Segundo Apellido: </b>' . $constancias['apellidoMaterno'];
+        $colocarTexto(60, 78, 74, $txtSegundoApellido);
 
-        $txtNumeroCuenta = '<div style="text-align: left"> Número de Cuenta: ' . $constancias['numeroCuenta'] . '</div>';
-        $pdf->writeHTMLCell(100, '', 10, 102, $txtNumeroCuenta, 0, 1, false, true, 'L', false);
+        $txtAlumnoNombre = '<b> Nombre(s): </b>' . $constancias['nombre'];
+        $colocarTexto(60, 145, 74, $txtAlumnoNombre);
 
-        $txtProgramaEducativo = '<div style="text-align: justify"> Programa Educativo: ' . $constancias['programaEducativo'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 108, $txtProgramaEducativo, 0, 1, false, true, 'J', false);
+        //--2do renglón--//
+        $txtCURP = '<b> CURP: </b>' . $constancias['CURP'];
+        $colocarTexto(60, 10, 84, $txtCURP);
 
-        $txtUnidadAcademica = '<div style="text-align: justify"> Unidad Académica: ' . $constancias['unidadAcademica'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 114, $txtUnidadAcademica, 0, 1, false, true, 'J', false);
+        //--3er renglón--//
+        $txtNumeroCuenta = '<b> Número de Cuenta: </b>' . $constancias['numeroCuenta'];
+        $colocarTexto(40, 10, 94, $txtNumeroCuenta);
 
-        $txtCCTUnidadAcademica = '<div style="text-align: left"> CCT U. A.: ' . $constancias['cctUnidadAcademica'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 120, $txtCCTUnidadAcademica, 0, 1, false, true, 'L', false);
+        $txtProgramaEducativo = '<b> Programa Educativo: </b>' . $constancias['programaEducativo'];
+        $colocarTexto(80, 75, 94, $txtProgramaEducativo);
 
-        $txtCCTUniversidad = '<div style="text-align: left"> CCT UAEH: ' . $constancias['cctUniversidad'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 126, $txtCCTUniversidad, 0, 1, false, true, 'L', false);
+        $txtUnidadAcademica = '<b> Unidad Académica: </b>' . $constancias['unidadAcademica'];
+        $colocarTexto(75, 145, 94, $txtUnidadAcademica);
 
+        //--4to renglón--//
+        $txtCCTUnidadAcademica = '<b> CCT U.A.: </b>' . $constancias['cctUnidadAcademica'];
+        $colocarTexto(50, 10, 104, $txtCCTUnidadAcademica);
+
+        $txtCCTUniversidad = '<b> CCT UAEH: </b>' . $constancias['cctUniversidad'];
+        $colocarTexto(50, 78, 104, $txtCCTUniversidad);
+
+        //--5to renglón--//
         //Puede ser Cursando || Inscrito
-        $txtEstatusAlumno = '<div style="text-align: justify"> Condición Escolar: ' . $constancias['estatusAlumno'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 132, $txtEstatusAlumno, 0, 1, false, true, 'J', false);
+        $txtEstatusAlumno = '<b> Condición Escolar: </b>' . $constancias['estatusAlumno'];
+        $colocarTexto(60, 10, 114, $txtEstatusAlumno);
 
-        $txtCalidadAlumno = '<div style="text-align: justify"> Calidad del Alumno: ' . $constancias['calidadAlumno'] . '</div>';
-        $pdf->writeHTMLCell(150, '', 10, 138, $txtCalidadAlumno, 0, 1, false, true, 'J', false);
+        $txtCalidadAlumno = '<b> Calidad del Alumno: </b>' . $constancias['calidadAlumno'];
+        $colocarTexto(60, 75, 114, $txtCalidadAlumno);
 
-        $txtTipoIngreso = '<div style="text-align: justify"> Tipo de Ingreso: ' . $constancias['tipoIngreso'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 144, $txtTipoIngreso, 0, 1, false, true, 'J', false);
+        //--6to renglón--//
+        $txtCicloEscolarConstancia = '<b> Ciclo Escolar: </b>' . $constancias['cicloEscolarConstancia'];
+        $colocarTexto(70, 10, 124, $txtCicloEscolarConstancia);
 
-        $txtSemestre = '<div style="text-align: justify"> Semestre: ' . $constancias['semestre'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 150, $txtSemestre, 0, 1, false, true, 'J', false);
+        $txtPeriodoEstudios = '<b> Periodo de Estudios: </b>' . $constancias['periodoClases'];
+        $colocarTexto(70, 81, 124, $txtPeriodoEstudios);
 
-        $txtDuracionProgramaEducativo = '<div style="text-align: justify"> Duración del Programa Educativo: ' . $constancias['duracionProgramaEducativo'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 156, $txtDuracionProgramaEducativo, 0, 1, false, true, 'J', false);
+        $txtPeriodoVacacional = '<b> Periodo Vacacional: </b>' . $constancias['periodoVacacional'];
+        $colocarTexto(70, 142, 124, $txtPeriodoVacacional);
 
-        $txtFechaIngreso = '<div style="text-align: justify"> Fecha de Ingreso: ' . $constancias['fechaIngreso'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 162, $txtFechaIngreso, 0, 1, false, true, 'J', false);
+        //--7mo renglón--//
+        $txtSemestre = '<b> Semestre: </b>' . $constancias['semestre'];
+        $colocarTexto(40, 10, 140, $txtSemestre);
 
-        $txtFechaEgreso = '<div style="text-align: justify"> Fecha de Egreso: ' . $constancias['fechaEgreso'] . '</div>';
-        $pdf->writeHTMLCell(100, '', 10, 168, $txtFechaEgreso, 0, 1, false, true, 'J', false);
+        $txtPromedioGeneral = '<b> Promedio General: </b>' . $constancias['promedioGeneral'];
+        $colocarTexto(40, 60, 140, $txtPromedioGeneral);
 
-        $txtCicloEscolarConstancia = '<div style="text-align: justify"> Ciclo Escolar: ' . $constancias['cicloEscolarConstancia'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 174, $txtCicloEscolarConstancia, 0, 1, false, true, 'J', false);
+        $txtAvanceProgramaEducativo = '<b> Avance en el Programa Educativo: </b>' . $constancias['avanceProgramaEducativo'];
+        $colocarTexto(45, 90, 140, $txtAvanceProgramaEducativo);
 
-        $txtPeriodoClases = '<div style="text-align: justify"> Periodo de Clases: ' . $constancias['periodoClases'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 180, $txtPeriodoClases, 0, 1, false, true, 'J', false);
+        //--8vo renglón--//
+        $txtDuracionProgramaEducativo = '<b> Duración del Programa Educativo: </b>' . $constancias['duracionProgramaEducativo'];
+        $colocarTexto(80, 10, 154, $txtDuracionProgramaEducativo);
 
-        $txtPeriodoVacacional = '<div style="text-align: justify"> Periodo Vacacional: ' . $constancias['periodoVacacional'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 186, $txtPeriodoVacacional, 0, 1, false, true, 'J', false);
+        $txtTipoIngreso = '<b> Tipo de Ingreso: </b>' . $constancias['tipoIngreso'];
+        $colocarTexto(70, 82, 154, $txtTipoIngreso);
 
-        $txtPromedioGeneral = '<div style="text-align: left"> Promedio General: ' . $constancias['promedioGeneral'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 192, $txtPromedioGeneral, 0, 1, false, true, 'L', false);
+        $txtFechaIngreso = '<b> Fecha de Ingreso: </b>' . $constancias['fechaIngreso'];
+        $colocarTexto(72, 142, 154, $txtFechaIngreso);
 
-        $txtAvanceProgramaEducativo = '<div style="text-align: justify"> Avance en el Programa Educativo: ' . $constancias['avanceProgramaEducativo'] . '</div>';
-        $pdf->writeHTMLCell(130, '', 10, 198, $txtAvanceProgramaEducativo, 0, 1, false, true, 'J', false);
+        //--9no renglón--//
+        $txtFechaEgreso = '<b> Fecha de Egreso: </b>' . $constancias['fechaEgreso'];
+        $colocarTexto(72, 10, 160, $txtFechaEgreso);
 
-        $txtCampoAdicional = '<div style="text-align: justify">' . $constancias['campoAdicional'] . '</div>';
-        $pdf->writeHTMLCell(150, '', 10, 204, $txtCampoAdicional, 0, 1, false, true, 'J', false);
+        $txtCampoAdicional = '<b>' . $constancias['campoAdicional'] . ': </b>' . $constancias['informacionAdicional'];
+        $colocarTexto(140, 80, 160, $txtCampoAdicional);
 
-        //Debe quedar a la derecha de txtCampoAdicional
-        $txtInformacionAdicional = '<div style="text-align: justify">: ' . $constancias['informacionAdicional'] . '</div>';
-        $pdf->writeHTMLCell(150, '', 50, 204, $txtInformacionAdicional, 0, 1, false, true, 'J', false);
+        //--Lema y Firma--//
+        $colocarTexto(92, 75, 217, '<b>“AMOR, ORDEN Y PROGRESO”</b>');
 
-        //Espacio para la firma
-        $txtFirmaDigital = '<div style="text-align: center"> Firma: </div>';
-        $pdf->writeHTMLCell(180, 40, 20, 214, $txtFirmaDigital, 1, 0, false, true, 'C', false);
+        $colocarTexto(50, 90, 227, 'DIRECTORA');
 
         //Tipografía de Título
         $pdf->SetFont('helvetica', 'B', 12);
 
         //Reverso para Calificaciones
-        $pdf->AddPage('P', array(215.9, 279.4));
+        $pdf->AddPage();
 
-        $txtTituloCalificaciones = '<div style="text-align: justify"> Calificaciones: </div>';
-        $pdf->writeHTMLCell(100, '', 60, 20, $txtTituloCalificaciones, 1, 0, false, true, 'J', false);
-
-        //calificaciones, pendiente
-        /*
-        $txtCalificaciones = '<div style="text-align: justify"> </div>';
-        $pdf->writeHTMLCell(180, '', 96, 175, $txtFirmaDigital, 1, 0, false, true, 'J', false);
-        */
+        $txtTituloCalificaciones = '<div style="text-align: center; color: #CC2027"> <b> CALIFICACIONES: </b> </div>';
+        $colocarTexto(90, 50, 50, $txtTituloCalificaciones);
     }
 }
