@@ -6,8 +6,7 @@ require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'classes' . DIRECTORY_SEPA
 $consulta = new clsConstanciaGenerarSolicitud();
 $accion = isset($_REQUEST['accion']) ? $_REQUEST['accion'] : 'listar';
 
-/**
- * Valida la respuesta de la clase: si trae ok=false lanza excepción;
+/** Valida la respuesta de la clase: si trae ok=false lanza excepción;
  * si trae 'datos' devuelve solo eso, si no, el resultado completo.
  */
 function validarResultado(array $resultado) {
@@ -38,7 +37,7 @@ try {
             break;
 
         case 'numeroCuenta':
-            // Guarda: si el texto viene vacío, no recorremos los JSON completos.
+            // Guarda: si el texto viene vacío.
             $texto = isset($_REQUEST['texto']) ? trim((string)$_REQUEST['texto']) : '';
             if ($texto === '') {
                 $respuesta = array();
@@ -91,7 +90,6 @@ try {
             break;
 
         case 'cambiarEstatusMasivo':
-            // La clase devuelve {procesados, omitidos, mensaje} sin 'ok'.
             $respuesta = $consulta->cambiarEstatusMasivo($_POST);
             break;
 
@@ -117,7 +115,6 @@ try {
             $respuesta = $consulta->listarCiclosDisponibles();
             break;
         case 'validarSolicitudActiva':
-            // Delegamos a la clase: valida ciclo activo + consultarSolicitudExistente.
             $IdKardex = isset($_REQUEST['IdKardex']) ? trim($_REQUEST['IdKardex']) : '';
             $respuesta = $consulta->validarSolicitudActivaPorKardex($IdKardex);
             break;

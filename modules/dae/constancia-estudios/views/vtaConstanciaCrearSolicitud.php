@@ -29,7 +29,7 @@ include './sidebar_constancias.php';
 
                 <input type="hidden" id="solicitudId" value="">
                 <input type="hidden" id="IdKardex" name="IdKardex" value="">
-                <input type="hidden" id="IdProgramaEducativo" name="idProgramaEducativo" value="">
+                <input type="hidden" id="IdProgramaEducativo" name="IdProgramaEducativo" value="">
                 <input type="hidden" id="CicloEscolar" value="">
                 <input type="hidden" id="NumeroCuenta" value="">
                 <input type="hidden" id="NombreCompleto" value="">

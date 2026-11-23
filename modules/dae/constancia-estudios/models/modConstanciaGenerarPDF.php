@@ -1,4 +1,5 @@
 <?php
+ini_set('display_errors', 0); 
 // 1. Cargar la librería TCPDF
 $rutaTCPDF = dirname(__DIR__, 5) . DIRECTORY_SEPARATOR . 'generalesDIyS' . DIRECTORY_SEPARATOR . '_pdf' . DIRECTORY_SEPARATOR . '_tcpdf_6.2.1' . DIRECTORY_SEPARATOR . 'tcpdf.php';
 

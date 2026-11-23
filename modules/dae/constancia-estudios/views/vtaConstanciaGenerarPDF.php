@@ -101,7 +101,7 @@ if($campoAdicional !== '' || $infoAdicional !== ''){
             ' . nl2br(htmlspecialchars($infoAdicional, ENT_QUOTES, 'UTF-8')) . '
         </div>
     ';
-    $pdf->writeHTMLCell(170, '',20,204, $txtObservaciones, 0, 1, false, true, 'J', false);
+    $pdf->writeHTMLCell(170, '',20, 204, $txtObservaciones, 0, 1, false, true, 'J', false);
 }
 $txtFirmaDigital = '<div style="text-align: center"> Firma: </div>';
 $pdf->writeHTMLCell(180, 40, 20, 214, $txtFirmaDigital, 1, 0, false, true, 'C', false);

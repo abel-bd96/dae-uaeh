@@ -1101,17 +1101,15 @@
                     // Llamamos a la función de validación
                     validarSolicitudActiva(IdKardex)
                         .then(function (res) {
-                            // Si el servidor dice que tiene una activa, lo frenamos
                             if (res && res.tieneActiva === true) {
                                 mostrarMensaje(
                                     res.mensaje || "El alumno cuenta con una solicitud activa.",
                                     "danger",
                                     "mensajeFormulario",
                                 );
-                                return; // Se detiene aquí y no avanza al paso 2
+                                return; 
                             }
 
-                            // Si está limpio, avanza
                             mostrarPaso(2);
                         })
                         .catch(function (error) {
@@ -1275,7 +1273,7 @@
 
     function guardarSolicitud() {
         if (paso !== 3) return;
-    
+
         limpiarMensaje("mensajeFormulario");
         var datos = datosFormulario();
 

@@ -629,7 +629,7 @@ class clsConstanciaGenerarSolicitud
             'cantidadConstancias'    => '1',
             'contieneCalificaciones' => isset($datos['Calificaciones']) ? $datos['Calificaciones'] : 'N',
             'informacionAdicional'   => isset($datos['DatoAdicional']) ? $datos['DatoAdicional'] : 'N',
-            'IdCicloEscolar' =>  isset($datos['IdCicloEscolar']) ? $datos['IdCicloEscolar'] : '',
+            'IdCicloEscolar'         => isset($datos['IdCicloEscolar']) ? $datos['IdCicloEscolar'] : '',
             'NumeroCuenta'           => isset($datos['NumeroCuenta']) ? $datos['NumeroCuenta'] : '',
             'NombreCompleto'         => isset($datos['NombreCompleto']) ? $datos['NombreCompleto'] : '',
             'CicloEscolar'           => isset($datos['CicloEscolar']) ? $datos['CicloEscolar'] : '',
@@ -996,7 +996,6 @@ class clsConstanciaGenerarSolicitud
         return trim((string)$cicloActivo['IdCiclo']);
     }
 
-    // 4. Sin ciclo activo → no tiene sentido guardar sin ciclo
     throw new Exception('No se pudo determinar el ciclo escolar activo para la solicitud.');
 }
 }
