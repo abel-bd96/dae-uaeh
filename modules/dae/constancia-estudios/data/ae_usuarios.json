@@ -1,0 +1,12 @@
+[
+    {
+        "id": "1",
+        "nombre": "kristA",
+        "usuario": "btyty",
+        "correo": "krista.osorio@uaeh.edu.mx",
+        "password": "$2y$10$wS8GQrLPgRrXKdVO0HNIju52Kz1oCDzdd82iy.rtaBSYbEJDcrC6C",
+        "fecha_nacimiento": "",
+        "rol": "Administrador",
+        "estatus": "Activo"
+    }
+]

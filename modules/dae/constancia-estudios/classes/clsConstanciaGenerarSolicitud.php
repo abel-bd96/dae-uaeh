@@ -1,7 +1,10 @@
 <?php
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'clsConstanciaJsonHelper.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'clsConstanciaAlumno.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'clsConstanciaCicloEscolar.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'clsConstanciaFinanzas.php';
 
-class clsConstanciaGenerarSolicitud
-{
+class clsConstanciaGenerarSolicitud extends clsConstanciaJsonHelper {
     private $rutaNumeroCuenta;
     private $rutaNombreAlumno;
     private $rutaDatoAdicional;
@@ -14,13 +17,23 @@ class clsConstanciaGenerarSolicitud
     private $rutaFinanzasPago;
     private $rutaFinanzasSolicitudPago;
 
+    private $alumnoModel;
+    private $cicloModel;
+    private $finanzasModel;
+
     private $listaEstatusSolicitud  = array('Solicitado', 'Pagado', 'Cancelado');
     private $listaEstatusConstancia = array('En elaboración', 'En firma', 'Emitida', 'Entregado', 'Finalizado', 'Cancelado');
 
     public function __construct() {
         $directorioDatos         = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR;
         $directorioDatosExternos = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'alumnos' . DIRECTORY_SEPARATOR . 'constancia-estudios-alumnos' . DIRECTORY_SEPARATOR . 'data' . DIRECTORY_SEPARATOR;
+        
+        //Inicializar Modelos 
+        $this->alumnoModel   = new clsConstanciaAlumno();
+        $this->cicloModel    = new clsConstanciaCicloEscolar();
+        $this->finanzasModel = new clsConstanciaFinanzas();
 
+        //Inicializar rutas
         $this->rutaNumeroCuenta          = $directorioDatos . 'vta_siae_numero_cuenta.json';
         $this->rutaNombreAlumno          = $directorioDatos . 'vta_siae_nombre_alumno.json';
         $this->rutaDatoAdicional         = $directorioDatos . 'ae_dato_adicional.json';
@@ -30,10 +43,37 @@ class clsConstanciaGenerarSolicitud
         $this->rutaContenido             = $directorioDatosExternos . 'ae_Constancia_Contenido.json';
         $this->rutaFolio                 = $directorioDatosExternos . 'ae_Folio.json';
         $this->rutaCiclo                 = $directorioDatos . 'ae_ciclo.json';
-        $this->rutaFinanzasPago          = $directorioDatosExternos . 'finanzas_Pago.json';
-        $this->rutaFinanzasSolicitudPago = $directorioDatosExternos . 'finanzas_Solicitud_Pago.json';
+        
     }
+    
+    //metodos de puente 
+    public function consultarNumeroCuenta($texto = '') {
+    return $this->alumnoModel->consultarNumeroCuenta($texto);
+}
 
+    public function consultarAlumno($numeroCuenta) {
+    return $this->alumnoModel->consultarAlumno($numeroCuenta);
+}
+
+    public function consultarAlumnoPorKardex($IdKardex) {
+    return $this->alumnoModel->consultarAlumnoPorKardex($IdKardex);
+}
+
+    public function listarCiclosDisponibles() {
+    return $this->cicloModel->listarCiclosDisponibles();
+}
+
+    public function obtenerCicloActivo() {
+    return $this->cicloModel->obtenerCicloActivo();
+}
+
+    public function consultarEstadoPago($idSolicitud) {
+    return $this->finanzasModel->consultarEstadoPago($idSolicitud);
+}
+
+    public function procesarPagoConfirmado($idSolicitud) {
+    return $this->finanzasModel->procesarPagoConfirmado($idSolicitud);
+}
     public function estatusValidados() {
         return array_merge($this->listaEstatusSolicitud, $this->listaEstatusConstancia);
     }
@@ -46,125 +86,7 @@ class clsConstanciaGenerarSolicitud
         return $this->leer($this->rutaObservacion);
     }
 
-    public function consultarNumeroCuenta($texto = '') {
-        $cuentas = $this->leer($this->rutaNumeroCuenta);
-        $alumnos = $this->leer($this->rutaNombreAlumno);
-
-        $texto = $this->normalizar($texto);
-
-        // Índice: NumeroCuenta (normalizado) => lista de alumnos
-        $alumnosPorCuenta = array();
-        foreach ($alumnos as $alumno) {
-            $num = isset($alumno['NumeroCuenta']) ? $this->normalizar($alumno['NumeroCuenta']) : '';
-            if ($num === '') {
-                continue;
-            }
-            if (!isset($alumnosPorCuenta[$num])) {
-                $alumnosPorCuenta[$num] = array();
-            }
-            $alumnosPorCuenta[$num][] = $alumno;
-        }
-
-        $resultado = array();
-        $limite = 50;
-
-        foreach ($cuentas as $cuenta) {
-            if (count($resultado) >= $limite) {
-                break;
-            }
-
-            $numeroCuenta = isset($cuenta['NumeroCuenta'])
-                ? $this->normalizar($cuenta['NumeroCuenta'])
-                : '';
-
-            if ($numeroCuenta === '') {
-                continue;
-            }
-
-            if ($texto !== '' && strpos($numeroCuenta, $texto) === false) {
-                continue;
-            }
-
-            if (isset($alumnosPorCuenta[$numeroCuenta])) {
-                foreach ($alumnosPorCuenta[$numeroCuenta] as $alumno) {
-                    $registro = array_merge($cuenta, $alumno);
-                    if (empty($registro['NombreCompleto'])) {
-                        $registro['NombreCompleto'] = trim(
-                            (isset($registro['Nombre']) ? $registro['Nombre'] : '') . ' ' .
-                            (isset($registro['ApellidoPaterno']) ? $registro['ApellidoPaterno'] : '') . ' ' .
-                            (isset($registro['ApellidoMaterno']) ? $registro['ApellidoMaterno'] : '')
-                        );
-                    }
-                    $resultado[] = $registro;
-                    if (count($resultado) >= $limite) {
-                        break;
-                    }
-                }
-            } else {
-                $registro = $cuenta;
-                if (empty($registro['NombreCompleto'])) {
-                    $registro['NombreCompleto'] = trim(
-                        (isset($registro['Nombre']) ? $registro['Nombre'] : '') . ' ' .
-                        (isset($registro['ApellidoPaterno']) ? $registro['ApellidoPaterno'] : '') . ' ' .
-                        (isset($registro['ApellidoMaterno']) ? $registro['ApellidoMaterno'] : '')
-                    );
-                }
-                $resultado[] = $registro;
-            }
-        }
-
-        return $resultado;
-    }
-
-    public function consultarAlumno($numeroCuenta) {
-        $numeroCuenta = $this->normalizar($numeroCuenta);
-        if ($numeroCuenta === '') {
-            return null;
-        }
-
-        $cuentas = $this->leer($this->rutaNumeroCuenta);
-        $nombres = $this->leer($this->rutaNombreAlumno);
-        $alumno  = array();
-
-        foreach ($cuentas as $registro) {
-            $cuenta = isset($registro['NumeroCuenta']) ? $this->normalizar($registro['NumeroCuenta']) : '';
-            if ($cuenta === $numeroCuenta) {
-                $alumno = $registro;
-                break;
-            }
-        }
-
-        foreach ($nombres as $registro) {
-            $cuenta = isset($registro['NumeroCuenta']) ? $this->normalizar($registro['NumeroCuenta']) : '';
-            if ($cuenta === $numeroCuenta) {
-                foreach ($registro as $campo => $valor) {
-                    $alumno[$campo] = $valor;
-                }
-                break;
-            }
-        }
-
-        return empty($alumno) ? null : $alumno;
-    }
-
-    public function consultarAlumnoPorKardex($IdKardex) {
-        $IdKardex = $this->normalizar($IdKardex);
-        if ($IdKardex === '') {
-            return null;
-        }
-
-        $alumnos = $this->leer($this->rutaNombreAlumno);
-
-        foreach ($alumnos as $alumno) {
-            $kardex = isset($alumno['IdKardex']) ? $this->normalizar($alumno['IdKardex']) : '';
-            if ($kardex !== '' && $kardex === $IdKardex) {
-                return $alumno;
-            }
-        }
-
-        return null;
-    }
-
+    
     public function consultarSolicitudExistente($IdKardex, $IdCicloEscolar = '') {
         $IdKardex = $this->normalizar($IdKardex);
 
@@ -184,8 +106,7 @@ class clsConstanciaGenerarSolicitud
                 ? $this->normalizar($solicitud['estatus'])
                 : '';
 
-            if ($kardex === $IdKardex && in_array($estatus, $estatusActivos, true)
-            ) {
+            if ($kardex === $IdKardex && in_array($estatus, $estatusActivos, true)) {
                 return array(
                     'existe' => true,
                     'mensaje' => 'Este alumno ya tiene una solicitud de constancia registrada para el ciclo escolar seleccionado.'
@@ -196,124 +117,7 @@ class clsConstanciaGenerarSolicitud
         return array('existe' => false, 'mensaje' => '');
     }
 
-    public function consultarEstadoPago($idSolicitud) {
-        $idSolicitud = trim((string)$idSolicitud);
-        if ($idSolicitud === '') {
-            throw new Exception('No se recibio el identificador de la solicitud');
-        }
-
-        $relaciones = $this->leer($this->rutaFinanzasSolicitudPago);
-        $idPago = '';
-
-        foreach ($relaciones as $relacion) {
-            $idSolicitudRelacion = isset($relacion['idSolicitud']) ? trim((string)$relacion['idSolicitud']) : '';
-            if ($idSolicitudRelacion === $idSolicitud) {
-                $idPago = isset($relacion['idPago']) ? trim((string)$relacion['idPago']) : '';
-                break;
-            }
-        }
-
-        if ($idPago === '') {
-            return array(
-                'encontrado' => false,
-                'idSolicitud' => $idSolicitud,
-                'idPago' => '',
-                'estatusPago' => 'No registrado',
-                'mensaje' => 'No existe un registro de pago relacionado con esta solicitud.'
-            );
-        }
-
-        $pagos = $this->leer($this->rutaFinanzasPago);
-
-        foreach ($pagos as $pago) {
-            $idPagoRegistro = isset($pago['idPago']) ? trim((string)$pago['idPago']) : '';
-
-            if ($idPagoRegistro === $idPago) {
-                $estatusPago = isset($pago['estatusPago']) ? trim((string)$pago['estatusPago']) : '';
-                if ($estatusPago === '') {
-                    $estatusPago = 'Pendiente';
-                }
-
-                return array(
-                    'encontrado' => true,
-                    'idSolicitud' => $idSolicitud,
-                    'idPago' => $idPago,
-                    'estatusPago' => $estatusPago,
-                    'mensaje' => 'Se encontró el registro de pago.'
-                );
-            }
-        }
-
-        return array(
-            'encontrado' => false,
-            'idSolicitud' => $idSolicitud,
-            'idPago' => $idPago,
-            'estatusPago' => 'No registrado',
-            'mensaje' => 'Existe la relación financiera, pero no se encontró el pago.'
-        );
-    }
-
-    public function procesarPagoConfirmado($idSolicitud) {
-        $idSolicitud = trim((string)$idSolicitud);
-        if ($idSolicitud === '') {
-            throw new Exception('No se recibió el identificador de la solicitud.');
-        }
-
-        $pago = $this->consultarEstadoPago($idSolicitud);
-        if (!$pago['encontrado']) {
-            throw new Exception($pago['mensaje']);
-        }
-
-        if (strtolower(trim($pago['estatusPago'])) !== 'pagada') {
-            return array(
-                'procesado' => false,
-                'idSolicitud' => $idSolicitud,
-                'estatusPago' => $pago['estatusPago'],
-                'mensaje' => 'El pago todavía no está confirmado por Finanzas.'
-            );
-        }
-
-        $solicitudes = $this->leer($this->rutaSolicitud);
-        $indiceSolicitud = null;
-
-        foreach ($solicitudes as $indice => $solicitud) {
-            $idRegistro = isset($solicitud['idSolicitud']) ? trim((string)$solicitud['idSolicitud']) : '';
-            if ($idRegistro === $idSolicitud) {
-                $indiceSolicitud = $indice;
-                break;
-            }
-        }
-
-        if ($indiceSolicitud === null) {
-            throw new Exception('No se encontró la solicitud en el sistema.');
-        }
-
-        $estatusActual = isset($solicitudes[$indiceSolicitud]['estatus'])
-            ? trim((string)$solicitudes[$indiceSolicitud]['estatus'])
-            : '';
-
-        if (strtolower($estatusActual) === 'pagado') {
-            return array(
-                'procesado' => true,
-                'repetido' => true,
-                'idSolicitud' => $idSolicitud,
-                'estatusPago' => 'Pagada',
-                'mensaje' => 'La solicitud ya estaba marcada como Pagado.'
-            );
-        }
-
-        $solicitudes[$indiceSolicitud]['estatus'] = 'Pagado';
-        $this->guardarJson($this->rutaSolicitud, $solicitudes);
-
-        return array(
-            'procesado' => true,
-            'repetido' => false,
-            'idSolicitud' => $idSolicitud,
-            'estatusPago' => 'Pagada',
-            'estatusSolicitud' => 'Pagado',
-            'mensaje' => 'El pago fue confirmado y la solicitud se actualizó correctamente.'
-        );
-    }
+    
 
     public function consultar($idSolicitud) {
         if ($idSolicitud === null || trim((string)$idSolicitud) === '') {
@@ -365,89 +169,7 @@ class clsConstanciaGenerarSolicitud
         );
     }
 
-    public function obtenerCicloActivo() {
-    $ciclos = $this->leer($this->rutaCiclo);
-    $hoy = date('Y-m-d');
-
-    // FASE 1: búsqueda estricta (estado=ACTIVO + fechas válidas + hoy dentro del rango)
-    foreach ($ciclos as $ciclo) {
-        $estado = isset($ciclo['estado']) ? strtoupper(trim((string)$ciclo['estado'])) : '';
-        $inicio = isset($ciclo['fechaSolicitudConstanciaInicio']) ? trim((string)$ciclo['fechaSolicitudConstanciaInicio']) : '';
-        $fin    = isset($ciclo['fechaSolicitudConstanciaTermino']) ? trim((string)$ciclo['fechaSolicitudConstanciaTermino']) : '';
-
-        $id = '';
-        if (isset($ciclo['IdCiclo']) && trim((string)$ciclo['IdCiclo']) !== '') {
-            $id = trim((string)$ciclo['IdCiclo']);
-        } elseif (isset($ciclo['idCiclo']) && trim((string)$ciclo['idCiclo']) !== '') {
-            $id = trim((string)$ciclo['idCiclo']);
-        }
-
-        if ($estado === 'ACTIVO' && $id !== '' && $inicio !== '' && $fin !== ''
-            && $hoy >= $inicio && $hoy <= $fin) {
-            $ciclo['IdCiclo'] = $id;   // normalizar para el resto del código
-            return $ciclo;
-        }
-    }
-
-    // FASE 2 (fallback): primer ciclo ACTIVO sin importar fechas
-    // Útil si las fechas del JSON aún no se ajustan al servidor, pero ya hay uno marcado ACTIVO
-    foreach ($ciclos as $ciclo) {
-        $estado = isset($ciclo['estado']) ? strtoupper(trim((string)$ciclo['estado'])) : '';
-        $id = '';
-        if (isset($ciclo['IdCiclo']) && trim((string)$ciclo['IdCiclo']) !== '') {
-            $id = trim((string)$ciclo['IdCiclo']);
-        } elseif (isset($ciclo['idCiclo']) && trim((string)$ciclo['idCiclo']) !== '') {
-            $id = trim((string)$ciclo['idCiclo']);
-        }
-
-        if ($estado === 'ACTIVO' && $id !== '') {
-            $ciclo['IdCiclo'] = $id;
-            return $ciclo;
-        }
-    }
-
-    // FASE 3 (último recurso): primer ciclo con IdCiclo válido, sin importar estado ni fechas
-    foreach ($ciclos as $ciclo) {
-        $id = '';
-        if (isset($ciclo['IdCiclo']) && trim((string)$ciclo['IdCiclo']) !== '') {
-            $id = trim((string)$ciclo['IdCiclo']);
-        } elseif (isset($ciclo['idCiclo']) && trim((string)$ciclo['idCiclo']) !== '') {
-            $id = trim((string)$ciclo['idCiclo']);
-        }
-
-        if ($id !== '') {
-            $ciclo['IdCiclo'] = $id;
-            return $ciclo;
-        }
-    }
-
-    return null;
-}
-
-    public function listarCiclosDisponibles() {
-    $solicitudes = $this->leer($this->rutaSolicitud);
-    $ciclos = array();
-
-    foreach ($solicitudes as $s) {
-        $ciclo = isset($s['CicloEscolar']) ? trim((string)$s['CicloEscolar']) : '';
-        if ($ciclo !== '' && !in_array($ciclo, $ciclos, true)) {
-            $ciclos[] = $ciclo;
-        }
-    }
-
-    // Agregar también los ciclos del catálogo ae_ciclo.json
-    $catalogo = $this->leer($this->rutaCiclo);
-    foreach ($catalogo as $c) {
-        $nombre = isset($c['nombre']) ? trim((string)$c['nombre']) : '';
-        if ($nombre !== '' && !in_array($nombre, $ciclos, true)) {
-            $ciclos[] = $nombre;
-        }
-    }
-
-    sort($ciclos, SORT_NATURAL | SORT_FLAG_CASE);
-    return $ciclos;
-}
-
+    
     public function listar() {
         $solicitudes = $this->leer($this->rutaSolicitud);
         $constancias = $this->leer($this->rutaConstancia);
@@ -949,36 +671,6 @@ class clsConstanciaGenerarSolicitud
         return $datos;
     }
 
-    private function leer($ruta) {
-        if (!file_exists($ruta)) {
-            return array();
-        }
-        $contenido = file_get_contents($ruta);
-        if ($contenido === false || trim($contenido) === '') {
-            return array();
-        }
-        $datos = json_decode($contenido, true);
-        if (json_last_error() !== JSON_ERROR_NONE || !is_array($datos)) {
-            return array();
-        }
-        return $datos;
-    }
-
-    private function guardarJson($ruta, $datos) {
-        $json = json_encode($datos, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        if ($json === false) {
-            return false;
-        }
-        return file_put_contents($ruta, $json) !== false;
-    }
-
-    private function normalizar($texto) {
-        $texto = trim((string)$texto);
-        if ($texto === '') {
-            return '';
-        }
-        return mb_strtolower($texto, 'UTF-8');
-    }
     private function resolverIdCicloEscolar($datos) {
     // 1. Si el cliente envía un ID numérico, usarlo
     if (isset($datos['IdCicloEscolar']) && trim((string)$datos['IdCicloEscolar']) !== '') {
