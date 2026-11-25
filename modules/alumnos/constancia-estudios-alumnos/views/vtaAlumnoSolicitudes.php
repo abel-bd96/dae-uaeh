@@ -204,7 +204,7 @@ include './sidebar_constancias.php';
                     <a class="btn btn-primary-uaeh d-none" id="btnFormatoPago" name="DescargarFPago" href="../models/modFormatoPago.php" target="_blank" rel="noopener noreferrer" role="button">
                         <i class="bi bi-cash-coin"></i> Descargar Formato de Pago
                     </a>
-                    <a class="btn btn-success d-none" id="btnConstanciaDigital" href="../models/modConstanciaDigital.php" target="_blank" rel="noopener noreferrer" role="button">
+                    <a class="btn btn-success d-none" id="btnConstanciaDigital" name="DescargarConstancia" rel="noopener noreferrer" role="button">
                         <i class="bi bi-file-earmark-arrow-down-fill"></i> Descargar Constancia Digital
                     </a>
                 </div>

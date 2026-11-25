@@ -323,6 +323,8 @@
 
         document.getElementById("periodoVacacional").textContent = datos.periodoVacacional || "";
 
+        document.getElementById("btnConstanciaDigital").setAttribute("data-id", datos.idConstancia);
+        
         corregirProgreso(datos.estatus, datos);
 
         modal.show();
@@ -436,6 +438,15 @@
             if (botonFormatoPago) {
                 datos.estatus = "Pagada"; //corregir
                 return;
+            }
+
+            var botonDescargarConstancia = evento.target.closest('[name="DescargarConstancia"]');
+            if (botonDescargarConstancia) {
+                var idConstancia = botonDescargarConstancia.dataset.id;
+
+                var url = "../models/modConstanciaDigital.php?idConstancia=" + encodeURIComponent(idConstancia);
+
+                window.open(url, "_blank");
             }
 
             var botonSolicitarConstancia = evento.target.closest('[name="solicitarConstancia"]');

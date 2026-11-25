@@ -532,16 +532,5 @@ class clsAlumnoSolicitudes
             );
         }
     }
-
-    private function normalizar($texto)
-    {
-        $texto = trim((string) $texto);
-
-        if (function_exists('mb_strtolower')) {
-            return mb_strtolower($texto, 'UTF-8');
-        }
-
-        return strtolower($texto);
-    }
 }
 ?>
