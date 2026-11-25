@@ -113,11 +113,6 @@
                     badgeEstatus +
                     "</td>" +
                     '<td class="text-end">' +
-                    '<button type="button" class="btn btn-sm btn-outline-primary btn-editar" data-id="' +
-                    id +
-                    '">' +
-                    '<i class="bi bi-pencil"></i> Editar' +
-                    "</button> " +
                     '<button type="button" class="btn btn-sm btn-outline-danger btn-eliminar" data-id="' +
                     id +
                     '">' +
@@ -184,6 +179,71 @@
             }
         });
     }
+    function cargarPerfil(){
+        var formPerfil = document.getElementById("formPerfil");
+        if(!formPerfil) return;
+        
+        var urlParams = new URLSearchParams(window.location.search);
+        var idUsuario = urlParams.get('id') || '1';
+        fetch(endpoint + "?accion=consultarPerfil&id=" + idUsuario)
+            .then(function (respuesta){
+                return respuesta.json();
+            })
+            .then(function (cuerpo){
+                if(!cuerpo.ok) throw new Error(cuerpo.mensaje);
+
+                var u = cuerpo.datos;
+                document.getElementById("perfilId").value = u.id;
+                document.getElementById("perfilNombre").value = u.nombre;
+                document.getElementById("perfilRol").value = u.rol;
+                document.getElementById("perfilCorreo").value = u.correo;
+
+            })
+            .catch(function (error){
+                mostrarMensaje(error.message, "danger");
+            });
+    }
+    function iniciarFormularioPerfil(){
+        var formPerfil = document.getElementById("formPerfil");
+        if (!formPerfil) return;
+        formPerfil.addEventListener("submit", function (e) {
+            e.preventDefault();
+            limpiarMensaje();
+
+            var datos = new URLSearchParams(new FormData(formPerfil));
+            datos.append("accion", "actualizarPerfil");
+
+            var btnSubmit = formPerfil.querySelector('button[type="submit"]');
+            var textoOriginal = btnSubmit.innerHTML;
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = 'Guardando... <span class="spinner-border spinner-border-sm"></span>';
+
+            fetch(endpoint, {
+                method: "POST",
+                body: datos,
+            })
+                .then(function (respuesta) {
+                    return respuesta.json();
+                })
+                .then(function (cuerpo) {
+                    if (!cuerpo.ok) throw new Error(cuerpo.mensaje);
+
+                    mostrarMensaje(cuerpo.mensaje, "success");
+
+                    // Limpiamos el campo de contraseña por seguridad
+                    document.getElementById("perfilPassword").value = "";
+
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerHTML = textoOriginal;
+                })
+                .catch(function (error) {
+                    mostrarMensaje(error.message, "danger");
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerHTML = textoOriginal;
+                });
+        });
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         if (document.getElementById("tbodyUsuarios")) {
             cargarUsuarios();

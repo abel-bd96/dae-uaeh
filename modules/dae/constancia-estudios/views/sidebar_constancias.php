@@ -61,13 +61,13 @@
 					<div class="collapse sidebar-menu__submenu" id="configuracionMenu">
 						<ul class="list-unstyled mb-0">
 							<li>
-								<a class="sidebar-menu__submenu-link" href="#roles-permisos">
+								<a class="sidebar-menu__submenu-link" href="/dae-uaeh/modules/dae/constancia-estudios/views/vtaControlUsuario.php">
 									<i class="bi bi-person-gear sidebar-menu__submenu-icon" aria-hidden="true"></i>
 									Roles y Permisos
 								</a>
 							</li>
 							<li>
-								<a class="sidebar-menu__submenu-link" href="#casos-especiales">
+								<a class="sidebar-menu__submenu-link" href="\dae-uaeh\modules\dae\generales\views\vtaCasosEspecial.php">
 									<i class="bi bi-exclamation-diamond sidebar-menu__submenu-icon" aria-hidden="true"></i>
 									Casos Especiales
 								</a>
