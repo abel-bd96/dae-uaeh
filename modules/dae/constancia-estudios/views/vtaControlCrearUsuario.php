@@ -2,7 +2,7 @@
 include './header_constancias.php';
 include './sidebar_constancias.php';
 ?>
-<main class="container py-4 ciclos-page" id="constanciaCrearUsuario">
+<main class="container py-4 ciclos-page mt-4" id="constanciaCrearUsuario">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
