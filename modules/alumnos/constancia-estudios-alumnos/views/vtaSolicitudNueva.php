@@ -35,7 +35,7 @@ include './sidebar_constancias.php';
                         </label>
                     </div>
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" name="tipoFirma" id="firmaAutografa" value="Autografa">
+                        <input class="form-check-input" type="radio" name="tipoFirma" id="firmaAutografa" value="Autógrafa">
                         <label class="form-check-label" for="firmaAutografa">
                             <i class="bi bi-pencil-square"></i> Autógrafa
                         </label>

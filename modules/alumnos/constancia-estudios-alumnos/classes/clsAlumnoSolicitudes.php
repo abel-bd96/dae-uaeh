@@ -4,6 +4,8 @@ class clsAlumnoSolicitudes
 {
     private $rutaHistorial;
     private $rutaDatosConstancia;
+    private $solicitudPago;
+    private $fechaPago;
     private $rutaCiclo;
     private $rutaSiaeAlumno;
     private $rutaListaNegra;
@@ -16,6 +18,8 @@ class clsAlumnoSolicitudes
 
         $this->rutaHistorial = $directorioDatos . 'ae_Solicitud_Referencia.json';
         $this->rutaDatosConstancia = $directorioDatos . 'ae_Constancia_Contenido.json';
+        $this->solicitudPago = $directorioDatos . 'finanzas_Solicitud_Pago.json';
+        $this->fechaPago = $directorioDatos . 'finanzas_Pago.json';
         $this->rutaCiclo = $directorioDatosExternos . 'ae_ciclo.json';
         $this->rutaSiaeAlumno = $directorioDatosExternos . 'vta_siae_datos_alumno.json';
         $this->rutaListaNegra = $directorioDatosGenerales . 'constancia_lista_negra.json';
@@ -274,6 +278,7 @@ class clsAlumnoSolicitudes
         }
         
         $idKardexUsuario = $_SESSION['IdKardex'] ?? null;
+        
         //De aquí vienen los datos que conformarán la nueva solicitud
         $datosAlumno = $this->leer($this->rutaSiaeAlumno);
 
@@ -289,32 +294,29 @@ class clsAlumnoSolicitudes
         $datosAlumno = array_filter(
             $datosAlumno,
             function ($datoAlumno) use ($idKardexUsuario) {
-
                 return is_array($datoAlumno) && isset($datoAlumno['IdKardex']) && (string) $datoAlumno['IdKardex'] === (string) $idKardexUsuario;
             }
         );
 
         // Son reorganizados los índices del arreglo, para asegurar su manejo y despliegue adecuado
         $datosAlumno = array_values($datosAlumno);
-
-        //var_dump($datosAlumno);
         
         if (empty($datosAlumno)) {
             throw new RuntimeException(
-                'No se encontraron los datos del alumno de la sesión.'
+                'No se encontraron los datos de la sesión del alumno.'
             );
         }
         
         $datosAlumno = $datosAlumno[0];
 
         //Es validado si vienen los datos de identificación
-        if (empty($datosAlumno) || !isset($datosAlumno['IdKardex'], $datosAlumno['IdProgramaEducativo'], $datosAlumno['IdCicloEscolar'])) {
+        if (!isset($datosAlumno['IdKardex'], $datosAlumno['IdProgramaEducativo'], $datosAlumno['IdCicloEscolar'])) {
             throw new RuntimeException(
                 'Los datos del alumno están incompletos.'
             );
         }
 
-        //Son revisados y validados los párámetros del formulario
+        //Son revisados y validados los párámetros del formulario Validación con "true" hace una comparación estricta (tipo y valor)
         if (!in_array($tipoFirma, ['Digital', 'Autógrafa'], true)) {
             throw new InvalidArgumentException('El tipo de firma no es válido.');
         }
@@ -323,43 +325,41 @@ class clsAlumnoSolicitudes
             throw new InvalidArgumentException('No fue definido correctamente si es necesaria la inclusión de calificaciones.');
         }
 
-        //Es leído así para poder hacer uso de flock posteriormente. Si el archivo no existe, intenta crearlo, en caso contrario mantiene el contenido
-        $archivo = fopen($this->rutaHistorial, 'c+');
+        //Se hace uso de un archivo de bloqueo independiente para evitar ediciones simultáneas
+        $archivoBloqueo = fopen($this->rutaHistorial . '.lock', 'c');
 
-        if ($archivo === false) {
-            throw new RuntimeException('No fue posible abrir el historial de solicitudes.');
+        if ($archivoBloqueo === false) {
+            throw new RuntimeException(
+                'No fue posible abrir el archivo de bloqueo.'
+            );
         }
 
         try {
             // Bloqueo del archivo mientras se lee, valida y escribe (prevenir edición simultánea)
-            if (!flock($archivo, LOCK_EX)) {
-                throw new RuntimeException('No se pudo bloquear el historial.');
+            if (!flock($archivoBloqueo, LOCK_EX)) {
+                throw new RuntimeException('No se pudo realizar bloqueo del historial.');
             }
 
-            rewind($archivo);
+            //Se lee el archivo existente del historial
+            $registros = $this->leer($this->rutaHistorial);
 
-            $contenido = stream_get_contents($archivo);
-
-            if ($contenido === false) {
-                throw new RuntimeException('No fue posible leer el historial.');
+            if (!is_array($registros)) {
+                throw new RuntimeException(
+                    'El historial de solicitudes no tiene un formato válido.'
+                );
             }
 
-            if (trim($contenido) === '') {
-                $registros = [];
-            } else {
-                $registros = json_decode($contenido, true);
-
-                if (json_last_error() !== JSON_ERROR_NONE || !is_array($registros)) {
-                    throw new RuntimeException(
-                        'El historial de solicitudes no tiene un formato válido.'
-                    );
-                }
+            if (isset($registros['idSolicitud'])) {
+                $registros = [$registros];
             }
+
+            $fechaActual = date('Y-m-d');
+
             // Se reunen los datos de la nueva solicitud
             $nuevaSolicitud = [
                 'idKardex' => (string) $datosAlumno['IdKardex'],
                 'idProgramaEducativo' => (string) $datosAlumno['IdProgramaEducativo'],
-                'fechaSolicitud' => date('Y-m-d'),
+                'fechaSolicitud' => $fechaActual,
                 'estatus' => 'Solicitada',
                 'tipoFirma' => $tipoFirma,
                 'cantidadConstancias' => 1, //Normalmente es uno
@@ -379,17 +379,11 @@ class clsAlumnoSolicitudes
 
                 $mismoTipoSolicitud =
                     (string) ($registro['idKardex'] ?? '') === $nuevaSolicitud['idKardex'] &&
-
                     (string) ($registro['idProgramaEducativo'] ?? '') === $nuevaSolicitud['idProgramaEducativo'] &&
-
                     (int) ($registro['idCicloEscolar'] ?? -1) === $nuevaSolicitud['idCicloEscolar'] &&
-
                     ($registro['tipoFirma'] ?? '') === $nuevaSolicitud['tipoFirma'] &&
-
                     (int) ($registro['cantidadConstancias'] ?? 0) === $nuevaSolicitud['cantidadConstancias'] &&
-
                     ($registro['contieneCalificaciones'] ?? '') === $nuevaSolicitud['contieneCalificaciones'] &&
-
                     ($registro['informacionAdicional'] ?? '') === $nuevaSolicitud['informacionAdicional'];
 
                 $solicitudActiva = in_array($registro['estatus'] ?? '', $estatusActivos, true);
@@ -401,68 +395,118 @@ class clsAlumnoSolicitudes
                 }
             }
 
-            $ultimoId = 0;
+            $ultimoIdHistorial = 0;
 
             foreach ($registros as $registro) {
+                if (!is_array($registro)) {
+                    continue;
+                }
+
                 $idActual = (int) ($registro['idSolicitud'] ?? 0);
 
-                if ($idActual > $ultimoId) {
-                    $ultimoId = $idActual;
+                if ($idActual > $ultimoIdHistorial) {
+                    $ultimoIdHistorial = $idActual;
                 }
             }
 
-            $nuevaSolicitud['idSolicitud'] = (string) ($ultimoId + 1);
-            //¿Cotejar y actualizar los folios?
+            $nuevaSolicitud['idSolicitud'] = (string) ($ultimoIdHistorial + 1);
 
             // Se establece el id al inicio del registro
-            $nuevaSolicitud = [
-                'idSolicitud' => $nuevaSolicitud['idSolicitud']
-            ] + $nuevaSolicitud;
+            $nuevaSolicitud = [ 'idSolicitud' => $nuevaSolicitud['idSolicitud'] ] + $nuevaSolicitud;
+
+            //Lectura de JSON Pagos
+            $fechaLimitePago = $this->leer($this->fechaPago);
+            $referenciaPago = $this->leer($this->solicitudPago);
+
+            if (!is_array($fechaLimitePago) || !is_array($referenciaPago)) {
+                throw new RuntimeException(
+                    'Los datos para el pago no tienen un formato válido.'
+                );
+            }
+
+            if (isset($fechaLimitePago['idPago'])) {
+                $fechaLimitePago = [$fechaLimitePago];
+            }
+
+            if (isset($referenciaPago['idPago']) || isset($referenciaPago['idSolicitudPago'])) {
+                $referenciaPago = [$referenciaPago];
+            }
+
+            // Aquí se guarda el identificador para referenciaPago.
+            $ultimoIdReferencia = 0;
+
+            foreach ($referenciaPago as $registro) {
+                if (!is_array($registro)) {
+                    continue;
+                }
+                $idSolicitudPago = (int) ($registro['idSolicitudPago'] ?? 0);
+                $idPago = (int) ($registro['idPago'] ?? 0);
+
+                $ultimoIdReferencia = max( $ultimoIdReferencia, $idSolicitudPago, $idPago );
+            }
+
+            $nuevoIdReferencia = $ultimoIdReferencia + 1;
+
+            $nuevoRegistroReferencia = [
+                'idSolicitudPago' => (string) $nuevoIdReferencia,
+                'idPago' => (string) $nuevoIdReferencia,
+                'idSolicitud' => (string) $nuevaSolicitud['idSolicitud']
+            ];
+
+            // Se agrega al JSON de referencias de pago
+            $referenciaPago[] = $nuevoRegistroReferencia;
+
+            // Aquí se guarda el identificador para fechaLimitePago.
+            $ultimoIdFecha = 0;
+
+            foreach ($fechaLimitePago as $registro) {
+                if (!is_array($registro)) {
+                    continue;
+                }
+
+                $idActual = (int) ($registro['idPago'] ?? 0);
+
+                if ($idActual > $ultimoIdFecha) {
+                    $ultimoIdFecha = $idActual;
+                }
+            }
+
+            $nuevoIdFecha = $ultimoIdFecha + 1;
+
+            $fechaLimite = date('Y-m-d', strtotime($fechaActual . ' +5 days'));
+
+            $nuevoRegistroFecha = [
+                'idPago' => (string) $nuevoIdFecha,
+                'fechaLimitePago' => $fechaLimite
+            ];
+
+            // Se agrega al JSON de fecha límite de Pago
+            $fechaLimitePago[] = $nuevoRegistroFecha;
 
             // Es agregada la solicitud nueva al historial
             $registros[] = $nuevaSolicitud;
 
-            // Se convierte el historial actualizado a JSON
-            $json = json_encode(
-                $registros,
-                JSON_PRETTY_PRINT |
-                    JSON_UNESCAPED_UNICODE |
-                    JSON_UNESCAPED_SLASHES
+            $this->escribir(
+                $this->rutaHistorial,
+                $registros
             );
 
-            if ($json === false) {
-                throw new RuntimeException(
-                    'Error al generar el JSON: ' . json_last_error_msg()
-                );
-            }
+            $this->escribir(
+                $this->solicitudPago,
+                $referenciaPago
+            );
 
-            // Aquí se actualiza el historial
-            rewind($archivo);
-
-            if (!ftruncate($archivo, 0)) {
-                throw new RuntimeException(
-                    'No fue posible limpiar el historial anterior.'
-                );
-            }
-
-            if (fwrite($archivo, $json) === false) {
-                throw new RuntimeException(
-                    'No fue posible guardar la nueva solicitud.'
-                );
-            }
-
-            if (!fflush($archivo)) {
-                throw new RuntimeException(
-                    'No fue posible completar la escritura del historial.'
-                );
-            }
+            $this->escribir(
+                $this->fechaPago,
+                $fechaLimitePago
+            );
 
             return $nuevaSolicitud;
         } finally {
 
             // Es desbloqueado y cerrado el historial
-            flock($archivo, LOCK_UN);
-            fclose($archivo);
+            flock($archivoBloqueo, LOCK_UN);
+            fclose($archivoBloqueo);
         }
     }
 

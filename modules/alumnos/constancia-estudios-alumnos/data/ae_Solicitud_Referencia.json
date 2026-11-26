@@ -109,13 +109,25 @@
     },
     {
         "idSolicitud": "20",
+        "idKardex": "000004",
+        "idProgramaEducativo": "1505",
+        "fechaSolicitud": "2026-11-26",
+        "estatus": "Solicitada",
+        "tipoFirma": "Autógrafa",
+        "cantidadConstancias": 1,
+        "contieneCalificaciones": "N",
+        "informacionAdicional": "N",
+        "idCicloEscolar": 5
+    },
+    {
+        "idSolicitud": "21",
         "idKardex": "488967",
         "idProgramaEducativo": "1529",
-        "fechaSolicitud": "2026-11-19",
+        "fechaSolicitud": "2026-11-26",
         "estatus": "Solicitada",
-        "tipoFirma": "Digital",
+        "tipoFirma": "Autógrafa",
         "cantidadConstancias": 1,
-        "contieneCalificaciones": "S",
+        "contieneCalificaciones": "N",
         "informacionAdicional": "N",
         "idCicloEscolar": 5
     }

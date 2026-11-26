@@ -1,6 +1,46 @@
 [
     {
         "idPago": "1",
-        "fechaLimitePago": "2026/10/21"
+        "fechaLimitePago": "2026/12/30"
+    },
+    {
+        "idPago": "2",
+        "fechaLimitePago": "2026/12/30"
+    },
+    {
+        "idPago": "3",
+        "fechaLimitePago": "2026/12/30"
+    },
+    {
+        "idPago": "4",
+        "fechaLimitePago": "2026/12/30"
+    },
+    {
+        "idPago": "5",
+        "fechaLimitePago": "2026/12/30"
+    },
+    {
+        "idPago": "6",
+        "fechaLimitePago": "2026/12/30"
+    },
+    {
+        "idPago": "7",
+        "fechaLimitePago": "2026/12/30"
+    },
+    {
+        "idPago": "8",
+        "fechaLimitePago": "2026/12/30"
+    },
+    {
+        "idPago": "9",
+        "fechaLimitePago": "2026/12/30"
+    },
+    {
+        "idPago": "10",
+        "fechaLimitePago": "2026-12-01"
+    },
+    {
+        "idPago": "11",
+        "fechaLimitePago": "2026-12-01"
     }
 ]
