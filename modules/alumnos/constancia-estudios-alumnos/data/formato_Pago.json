@@ -1,11 +1,27 @@
 [
     {
-        "idPago": "9",
-        "idSolicitud": "9",
-        "nombreCompletoAlumno": "Sergio García León",
-        "programaEducativo": "Licenciatura en Ciencias Computacionales",
-        "cicloEscolar": "JD 2026",
-        "monto": "$ 150",
-        "fechaLimitePago": "2026/10/21"
+        "idFormatoPago": "1",
+        "IdKardex": "000004",
+        "nombreCompletoAlumno": "Anastacio Rosado De La Cruz",
+        "programaEducativo": "Licenciatura en Administración 2017",
+        "cicloEscolar": "Julio Diciembre 2026",
+        "monto": "$ 150"
+    },
+    {
+        "idFormatoPago": "1",
+        "IdKardex": "488967",
+        "idSolicitud": "19", 
+        "nombreCompletoAlumno": "Krista Amairany Osorio Monroy",
+        "programaEducativo": "Licenciatura en Ingeniería en Telecomunicaciones",
+        "cicloEscolar": "Julio Diciembre 2026",
+        "monto": "$ 150"
+    },
+    {
+        "idFormatoPago": "1",
+        "IdKardex": "366276",
+        "nombreCompletoAlumno": "María Hernández López",
+        "programaEducativo": "Licenciatura en Enfermería 2015",
+        "cicloEscolar": "Junio 2026 Julio 2027",
+        "monto": "$ 150"
     }
 ]

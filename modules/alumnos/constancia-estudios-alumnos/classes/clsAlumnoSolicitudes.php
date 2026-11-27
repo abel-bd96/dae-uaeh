@@ -201,7 +201,9 @@ class clsAlumnoSolicitudes
             );
         }
 
-        //Vincular los datos de la solicitud a la constancia, para poder corregir el progreso en la barra de progreso
+        //Vincular los datos de la solicitud a la constancia, para poder corregir el progreso en la barra de progreso, identificar la solicitud a pagar y si necesita calificaciones
+        $constanciaEncontrada['idSolicitud'] = $solicitudEncontrada['idSolicitud'] ?? '';
+        $constanciaEncontrada['contieneCalificaciones'] = $solicitudEncontrada['contieneCalificaciones'] ?? '';
         $constanciaEncontrada['estatus'] = $solicitudEncontrada['estatus'] ?? '';
         $constanciaEncontrada['tipoFirma'] = $solicitudEncontrada['tipoFirma'] ?? '';
         return $constanciaEncontrada;
@@ -549,12 +551,7 @@ class clsAlumnoSolicitudes
 
     private function escribir($ruta, $datos)
     {
-        $json = json_encode(
-            $datos,
-            JSON_PRETTY_PRINT |
-                JSON_UNESCAPED_UNICODE |
-                JSON_UNESCAPED_SLASHES
-        );
+        $json = json_encode($datos, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE |JSON_UNESCAPED_SLASHES);
 
         if ($json === false) {
             throw new RuntimeException(

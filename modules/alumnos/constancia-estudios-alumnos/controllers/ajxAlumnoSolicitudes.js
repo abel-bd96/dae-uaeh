@@ -217,19 +217,7 @@
                 barra.classList.remove("bg-primary");
                 barra.classList.add("bg-success");
 
-                /*
-                const hoy = new Date();
-                const fechaActual = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-                //Convertir la fecha límite a objeto Date
-                const [anio, mes, dia] = Constancia.fechaLimiteDescarga.split("-");
-                const fechaLimite = new Date(anio, mes - 1, dia);
-
-                if (fechaActual <= fechaLimite && datos.tipoFirma === "Digital" && btnConstanciaDigital) {
-                    "ok";
-                } else {
-                    "no";
-                }
-                    */
+                
                 if (datos.tipoFirma === "Digital" && btnConstanciaDigital) {
                     btnConstanciaDigital.classList.remove("d-none");
                     if (infoAuxiliar) {
@@ -323,6 +311,8 @@
 
         document.getElementById("periodoVacacional").textContent = datos.periodoVacacional || "";
 
+        document.getElementById("btnFormatoPago").setAttribute("data-id", datos.idSolicitud);
+        
         document.getElementById("btnConstanciaDigital").setAttribute("data-id", datos.idConstancia);
         
         corregirProgreso(datos.estatus, datos);
@@ -436,14 +426,19 @@
 
             var botonFormatoPago = evento.target.closest('[name="DescargarFPago"]');
             if (botonFormatoPago) {
-                datos.estatus = "Pagada"; //corregir
-                return;
+                var idSolicitud = botonFormatoPago.dataset.id;
+                if (!idSolicitud) {
+                    mostrarMensaje("No se encontró la referencia a la solicitud.", "error");
+                    return;
+                }
+                var url = "../models/modFormatoPago.php?idSolicitud=" + encodeURIComponent(idSolicitud);
+                
+                window.open(url, "_blank");
             }
 
             var botonDescargarConstancia = evento.target.closest('[name="DescargarConstancia"]');
             if (botonDescargarConstancia) {
                 var idConstancia = botonDescargarConstancia.dataset.id;
-
                 var url = "../models/modConstanciaDigital.php?idConstancia=" + encodeURIComponent(idConstancia);
 
                 window.open(url, "_blank");
@@ -451,7 +446,7 @@
 
             var botonSolicitarConstancia = evento.target.closest('[name="solicitarConstancia"]');
 
-            if(botonSolicitarConstancia){
+            if (botonSolicitarConstancia){
                 solicitar({ accion: "listar" })
                     .then(function (registros) {
                         if (!Array.isArray(registros)) {
@@ -463,10 +458,7 @@
                         });
 
                         if (existeSolicitudInicial) {
-                            mostrarMensaje(
-                                "No puedes crear una solicitud nueva si existe alguna solicitud con pago pendiente.",
-                                "warning",
-                            );
+                            mostrarMensaje("No puedes crear una solicitud nueva si existe alguna solicitud con pago pendiente.", "warning",);
                         } else {
                             window.location.href = "./vtaSolicitudNueva.php";
                         }

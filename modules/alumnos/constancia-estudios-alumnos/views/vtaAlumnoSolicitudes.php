@@ -7,7 +7,6 @@ if (session_status() === PHP_SESSION_NONE) {
 $_SESSION['IdKardex'] = "488967"; // = $alumno['IdKardex'];
 include './header_constancias.php';
 include './sidebar_constancias.php';
-// Cuidar que Inteliphense no borre el cierre del script
 ?>
 <main class="container-fluid container-80 constancias-page my-4 my-md-5" id="solicitudesConstancia">
 
@@ -201,7 +200,7 @@ include './sidebar_constancias.php';
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" id="btnCancelar" data-bs-dismiss="modal">Cerrar</button>
                     <!--Se abre en una pestaña nueva para asegurar que genere el PDF y produzca la descarga -->
-                    <a class="btn btn-primary-uaeh d-none" id="btnFormatoPago" name="DescargarFPago" href="../models/modFormatoPago.php" target="_blank" rel="noopener noreferrer" role="button">
+                    <a class="btn btn-primary-uaeh d-none" id="btnFormatoPago" name="DescargarFPago" rel="noopener noreferrer" role="button">
                         <i class="bi bi-cash-coin"></i> Descargar Formato de Pago
                     </a>
                     <a class="btn btn-success d-none" id="btnConstanciaDigital" name="DescargarConstancia" rel="noopener noreferrer" role="button">
