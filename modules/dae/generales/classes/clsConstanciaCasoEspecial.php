@@ -20,25 +20,40 @@ class clsConstanciaCasoEspecial
 
     public function consultarNumeroCuenta($texto = '')
     {
+        $texto = $this->normalizar($texto);
+
+        // Si no hay texto, no devolvemos NADA (evita que salga todo el catálogo)
+        if ($texto === '') {
+            return [];
+        }
+
         $registrosLocales = $this->leer($this->rutaConfiguraciones);
         $numeroCuentaSiae = $this->leer($this->rutaNumeroCuenta);
-        $texto = $this->normalizar($texto);
-        $resultado = array();
+        
+        // Usaremos un arreglo asociativo para evitar duplicados
+        $resultadoUnico = [];
 
-        foreach ($registrosLocales as $numeroCuenta) {
-            $cuenta = (is_array($numeroCuenta) && isset($numeroCuenta['NumeroCuenta'])) ? $numeroCuenta['NumeroCuenta'] : '';
-            if ($texto === '' || strpos($this->normalizar($cuenta), $texto) !== false) {
-                $resultado[] = $numeroCuenta;
-            }
-        }
-        foreach ($numeroCuentaSiae as $numeroCuenta) {
-            $cuenta = (is_array($numeroCuenta) && isset($numeroCuenta['NumeroCuenta'])) ? $numeroCuenta['NumeroCuenta'] : '';
-            if ($texto === '' || strpos($this->normalizar($cuenta), $texto) !== false) {
-                $resultado[] = $numeroCuenta;
+        // Buscar en la Lista Negra local
+        foreach ($registrosLocales as $item) {
+            $cuenta = (is_array($item) && isset($item['NumeroCuenta'])) ? $item['NumeroCuenta'] : '';
+            if ($cuenta !== '' && strpos($this->normalizar($cuenta), $texto) !== false) {
+                $resultadoUnico[$cuenta] = $item; 
             }
         }
 
-        return $resultado;
+        // Buscar en el SIAE
+        foreach ($numeroCuentaSiae as $item) {
+            $cuenta = (is_array($item) && isset($item['NumeroCuenta'])) ? $item['NumeroCuenta'] : '';
+            if ($cuenta !== '' && strpos($this->normalizar($cuenta), $texto) !== false) {
+                // Si ya lo encontramos en locales, no lo volvemos a agregar
+                if (!isset($resultadoUnico[$cuenta])) {
+                    $resultadoUnico[$cuenta] = $item;
+                }
+            }
+        }
+
+        // Convertimos a arreglo normal y limitamos a 10 resultados
+        return array_slice(array_values($resultadoUnico), 0, 10);
     }
 
     public function listar()
